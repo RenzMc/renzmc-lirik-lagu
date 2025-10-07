@@ -1,0 +1,115 @@
+impor_python "time"
+impor_python "os"
+impor_python "sys"
+impor_python "random"
+
+fungsi bersihkan_layar():
+    panggil_python os.system("clear")
+selesai
+
+fungsi tengah(teks, lebar):
+    jika panjang(teks) >= lebar
+        hasil teks
+    selesai
+    spasi_kiri itu int((lebar - panjang(teks)) / 2)
+    hasil (" " * spasi_kiri) + teks
+selesai
+
+lirik_data itu [
+    {"waktu": 0.800, "teks": "di hantui oleh bayang-bayangmu,"},
+    {"waktu": 4.734, "teks": "Bayang-bayang muuu."},
+    {"waktu": 6.420, "teks": "Tinggal kan lah aku sendiri."},
+    {"waktu": 11.455, "teks": "Sudah cukup, ku tak mampu menahaan sakit."},
+    {"waktu": 15.320, "teks": "Akankah kubisa tinggalkannya?"},
+    {"waktu": 19.200, "teks": "Akankah kubisa lupakan dirinya?"},
+    {"waktu": 25.304, "teks": "Terperangkap olehnya,"},
+    {"waktu": 28.150, "teks": "Tiap malam datang menghampiri"}
+]
+
+untuk setiap i dari rentang(0, panjang(lirik_data))
+    baris_sekarang itu lirik_data[i]
+    jika i + 1 < panjang(lirik_data)
+        baris_berikutnya itu lirik_data[i + 1]
+        waktu_berikutnya itu baris_berikutnya["waktu"]
+        baris_sekarang["end"] itu waktu_berikutnya
+    kalau_tidak
+        waktu_baris itu baris_sekarang["waktu"]
+        baris_sekarang["end"] itu waktu_baris + 3.0
+    selesai
+selesai
+
+baris_terakhir itu lirik_data[panjang(lirik_data) - 1]
+total_durasi itu baris_terakhir["end"]
+
+fungsi tampilkan_subtitle(teks, progres, lebar):
+    untuk setiap j dari rentang(8)
+        tampilkan ""
+    selesai
+
+    tampilkan tengah(" " + teks + " ", lebar)
+    tampilkan ""
+
+    bar_lebar itu 40
+    filled itu int(progres * bar_lebar)
+    jika filled < 0
+        filled itu 0
+    selesai
+    jika filled > bar_lebar
+        filled itu bar_lebar
+    selesai
+    barstr itu ("█" * filled) + ("░" * (bar_lebar - filled))
+    tampilkan tengah("[" + barstr + "]", lebar)
+selesai
+
+fungsi main():
+    bersihkan_layar()
+    tampilkan "=== TEKAN ENTER UNTUK MULAI ==="
+    input()
+
+    waktu_mulai itu panggil_python time.time()
+    lebar_layar itu 80
+
+    selama benar
+        waktu_sekarang itu panggil_python time.time() - waktu_mulai
+
+        jika waktu_sekarang >= total_durasi
+            berhenti
+        selesai
+
+        aktif_index itu -1
+        untuk setiap i dari rentang(0, panjang(lirik_data))
+            baris itu lirik_data[i]
+            jika waktu_sekarang >= baris["waktu"] dan waktu_sekarang < baris["end"]
+                aktif_index itu i
+                berhenti
+            selesai
+        selesai
+
+        bersihkan_layar()
+
+        jika aktif_index == -1
+            untuk setiap j dari rentang(12)
+                tampilkan ""
+            selesai
+            tampilkan tengah("--", lebar_layar)
+        kalau_tidak
+            baris_aktif itu lirik_data[aktif_index]
+            durasi_baris itu baris_aktif["end"] - baris_aktif["waktu"]
+            jika durasi_baris <= 0
+                progres itu 1.0
+            kalau_tidak
+                progres itu (waktu_sekarang - baris_aktif["waktu"])
+            selesai
+
+            teks_baris itu baris_aktif["teks"]
+            tampilkan_subtitle(teks_baris, progres, lebar_layar)
+        selesai
+
+        panggil_python time.sleep(0.05)
+    selesai
+
+    bersihkan_layar()
+    tampilkan "=== SELESAI ==="
+selesai
+
+main()
