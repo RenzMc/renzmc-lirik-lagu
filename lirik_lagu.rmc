@@ -1,18 +1,8 @@
 impor_python "time"
 impor_python "os"
-impor_python "sys"
-impor_python "random"
 
 fungsi bersihkan_layar():
     panggil_python os.system("clear")
-selesai
-
-fungsi tengah(teks, lebar):
-    jika panjang(teks) >= lebar
-        hasil teks
-    selesai
-    spasi_kiri itu int((lebar - panjang(teks)) / 2)
-    hasil (" " * spasi_kiri) + teks
 selesai
 
 lirik_data itu [
@@ -46,19 +36,29 @@ fungsi tampilkan_subtitle(teks, progres, lebar):
         tampilkan ""
     selesai
 
-    tampilkan tengah(" " + teks + " ", lebar)
+    tampilkan "      " + teks
     tampilkan ""
 
     bar_lebar itu 40
-    filled itu int(progres * bar_lebar)
-    jika filled < 0
-        filled itu 0
+    filled_count itu 0
+    jika progres > 0
+        filled_count itu progres * bar_lebar / 1
+        jika filled_count > bar_lebar
+            filled_count itu bar_lebar
+        selesai
     selesai
-    jika filled > bar_lebar
-        filled itu bar_lebar
+    
+    # Buat progress bar
+    barstr itu ""
+    untuk setiap k dari rentang(0, bar_lebar)
+        jika k < filled_count
+            barstr itu barstr + "█"
+        kalau_tidak
+            barstr itu barstr + "░"
+        selesai
     selesai
-    barstr itu ("█" * filled) + ("░" * (bar_lebar - filled))
-    tampilkan tengah("[" + barstr + "]", lebar)
+    
+    tampilkan "      [" + barstr + "]"
 selesai
 
 fungsi main():
@@ -67,7 +67,6 @@ fungsi main():
     input()
 
     waktu_mulai itu panggil_python time.time()
-    lebar_layar itu 80
 
     selama benar
         waktu_sekarang itu panggil_python time.time() - waktu_mulai
@@ -91,18 +90,18 @@ fungsi main():
             untuk setiap j dari rentang(12)
                 tampilkan ""
             selesai
-            tampilkan tengah("--", lebar_layar)
+            tampilkan "      --"
         kalau_tidak
             baris_aktif itu lirik_data[aktif_index]
             durasi_baris itu baris_aktif["end"] - baris_aktif["waktu"]
             jika durasi_baris <= 0
                 progres itu 1.0
             kalau_tidak
-                progres itu (waktu_sekarang - baris_aktif["waktu"])
+                progres itu (waktu_sekarang - baris_aktif["waktu"]) / durasi_baris
             selesai
 
             teks_baris itu baris_aktif["teks"]
-            tampilkan_subtitle(teks_baris, progres, lebar_layar)
+            tampilkan_subtitle(teks_baris, progres, 80)
         selesai
 
         panggil_python time.sleep(0.05)
